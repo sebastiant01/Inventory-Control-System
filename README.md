@@ -34,9 +34,9 @@ viewing inventory, and generating reports (it can show the report via CLI, or th
 
 ## Requirements
 
--- **Java JDK** 8 or higher
--- **Apache PDFBox** 3.0.1 (included in '/lib')
--- **Recommended IDE**: IntelliJ IDEA, NetBeans
+- **Java JDK** 8 or higher
+- **Apache PDFBox** 3.0.1 (included in '/lib')
+- **Recommended IDE**: IntelliJ IDEA, NetBeans
 
 ## Installation
 
@@ -69,13 +69,13 @@ cd Inventory-Control-System
 ## Run
 
 1. `Open the project in your IDE`
-2. Execute the class `Main` located in `main` package
+2. Execute the class `Main` located in `mains` package
 3. Follow the instructions 
 
 
-## 👤 Autor
+## 👤 Author
 
-**[Tu Nombre]**
+**[Sebastián Torres Cárdenas]**
 
 - GitHub: [@sebastiant01](https://github.com/sebastiant01)
 - Email: sebastiantorr017@gmail.com

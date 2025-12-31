@@ -13,7 +13,7 @@ package classes;
 
 public class Sale {
 
-    // The name of the product that was sold. 
+    // The name of the product that was sold.
     // Do not misinterpret it as the "Product" class attribute.
     private String productName;
 

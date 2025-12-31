@@ -15,6 +15,7 @@ import classes.Product;
  * @since 2025-12-27
  */
 public class Methods extends Inventory {
+
     // Flag to validate user input.
     private boolean isValid;
 

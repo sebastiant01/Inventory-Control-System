@@ -429,7 +429,7 @@ public class Inventory {
         }
     }
 
-    // ----------------------------- Reports and listings -----------------------------
+    // ----------------------------- Reports and listings --------------------------------------
 
     /**
      * Prints a summarized inventory report to the console.

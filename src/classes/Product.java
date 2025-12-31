@@ -47,8 +47,15 @@ public class Product {
      * @param availableUnits (must be > 0)
      * @param minimumThreshold
      */
-    public Product(String productName, String category, float salePrice, float VATPercentage,
-            String code, int availableUnits, int minimumThreshold) {
+    public Product(
+        String productName,
+        String category,
+        float salePrice,
+        float VATPercentage,
+        String code,
+        int availableUnits,
+        int minimumThreshold
+    ) {
         this.productName = productName;
         this.category = category;
         this.salePrice = salePrice;
@@ -184,5 +191,4 @@ public class Product {
     public void setMinimumThreshold(int minimumThreshold) {
         this.minimumThreshold = minimumThreshold;
     }
-
 }
