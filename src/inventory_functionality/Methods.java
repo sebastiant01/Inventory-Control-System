@@ -1,6 +1,8 @@
-package functionality;
+package inventory_functionality;
 
-import classes.Product;
+import entity.Product;
+
+import java.util.HashMap;
 
 /**
  * This class contains the high-level operations available to interact
@@ -11,8 +13,8 @@ import classes.Product;
  * underlying inventory methods.
  *
  * @author Sebastian T.
- * @version 1.0
- * @since 2025-12-27
+ * @version 2.0
+ * @since 2025-12-28
  */
 public class Methods extends Inventory {
 
@@ -41,10 +43,13 @@ public class Methods extends Inventory {
             }
         } while (!isValid);
 
-        Product[] currentProducts = receiveProducts(productQuantity);
+        HashMap<String, Product> currentProducts = receiveProducts(productQuantity);
         registerProductsInventory(currentProducts);
     }
 
+    /**
+     * Allows the user to modify an existing product.
+     */
     public void modifyProduct() {
         if (inventoryIsEmpty()) {
             return;
@@ -80,7 +85,7 @@ public class Methods extends Inventory {
     }
 
     /**
-     * Removes a product from the inventory by its name.
+     * Removes a product from the inventory by its code.
      * <p>
      * If the inventory is empty, the operation is aborted.
      */
@@ -89,15 +94,15 @@ public class Methods extends Inventory {
             return;
         }
 
-        System.out.println("Enter the product name to remove: ");
-        String productName = sc.nextLine();
+        System.out.println("Enter the product code to remove: ");
+        String productCode = sc.nextLine();
         System.out.println();
 
-        removeProduct(productName);
+        removeProduct(productCode);
     }
 
     /**
-     * Searches for a product in the inventory by its name.
+     * Searches for a product in the inventory by its code or name.
      * <p>
      * Displays the product information if found.
      */
@@ -106,12 +111,12 @@ public class Methods extends Inventory {
             return;
         }
 
-        System.out.println("Enter the product name to search: ");
+        System.out.println("Enter the product code or name to search: ");
         sc.nextLine();
-        String productName = sc.nextLine();
+        String searchTerm = sc.nextLine();
         System.out.println();
 
-        searchProduct(productName);
+        searchProduct(searchTerm);
     }
 
     /**

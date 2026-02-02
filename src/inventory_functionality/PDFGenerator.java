@@ -1,10 +1,14 @@
-package functionality;
+package inventory_functionality;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -13,33 +17,32 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 
-import classes.*;
+import entity.*;
 
 /**
- * Utility class responsible for generating PDF reports.
+ * Generates PDF reports for inventory and sales data.
  * <p>
- * This class creates different types of PDF documents using Apache PDFBox,
- * such as inventory reports, sales reports, and full inventory listings.
+ * This class uses Apache PDFBox to create professional PDF documents
+ * that are saved in the user's Downloads folder.
  * <p>
- * All generated files are saved automatically in the user's Downloads
- * directory (or an OS-equivalent alternative).
+ * Supports inventory reports, sales reports, and complete inventory listings.
+ * Uses {@link BigDecimal} for precise monetary formatting.
  *
  * @author Sebastian T.
- * @version 1.0
+ * @version 2.0
  * @since 2025-12-28
  */
 public class PDFGenerator {
 
     /**
-     * Generates an inventory summary report in PDF format.
+     * Generates an inventory report PDF file.
      * <p>
-     * The report includes product names, codes, available units,
-     * minimum thresholds, total units, and stock warnings.
+     * The report includes product name, code, available units, and minimum threshold.
+     * It also displays warnings for products with low or zero stock.
      *
-     * @param inventory list of products currently in the inventory
-     * @throws IOException if an error occurs while creating or saving the PDF file
+     * @param inventory HashMap containing all products (key: code, value: Product)
      */
-    public static void generateInventoryReportPDF(ArrayList<Product> inventory) {
+    public static void generateInventoryReportPDF(HashMap<String, Product> inventory) {
         String fileName = getDirectoryPath() + generateFileName("Inventory_Report");
 
         try {
@@ -63,8 +66,7 @@ public class PDFGenerator {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
             cs.beginText();
             cs.newLineAtOffset(margin, y);
-            cs.showText("Date: " + LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+            cs.showText("Date: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
             cs.endText();
             y -= 30;
 
@@ -92,7 +94,9 @@ public class PDFGenerator {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 9);
             int total = 0;
 
-            for (Product product : inventory) {
+            ArrayList<Product> productList = new ArrayList<>(inventory.values());
+
+            for (Product product : productList) {
                 if (y < 80) {
                     cs.close();
                     page = new PDPage(PDRectangle.A4);
@@ -139,8 +143,12 @@ public class PDFGenerator {
             y -= 18;
 
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 9);
-            for (Product product : inventory) {
-                if (y < 50) break;
+            boolean hasWarnings = false;
+
+            for (Product product : productList) {
+                if (y < 50) {
+                    break;
+                }
 
                 if (product.getAvailableUnits() == 0) {
                     cs.beginText();
@@ -148,14 +156,23 @@ public class PDFGenerator {
                     cs.showText("* " + truncate(product.getProductName(), 30) + " has 0 units");
                     cs.endText();
                     y -= 13;
+                    hasWarnings = true;
                 } else if (product.getAvailableUnits() <= product.getMinimumThreshold()) {
                     cs.beginText();
                     cs.newLineAtOffset(margin, y);
-                    cs.showText("* " + truncate(product.getProductName(), 30)
-                            + " is low (" + product.getAvailableUnits() + " units)");
+                    cs.showText("* " + truncate(product.getProductName(), 30) + " is low ("
+                            + product.getAvailableUnits() + " units)");
                     cs.endText();
                     y -= 13;
+                    hasWarnings = true;
                 }
+            }
+
+            if (!hasWarnings && y >= 50) {
+                cs.beginText();
+                cs.newLineAtOffset(margin, y);
+                cs.showText("No warnings - All products are adequately stocked.");
+                cs.endText();
             }
 
             cs.close();
@@ -171,15 +188,14 @@ public class PDFGenerator {
     }
 
     /**
-     * Generates a sales report PDF.
+     * Generates a sales report PDF file.
      * <p>
-     * The report includes total profits grouped by product
-     * and a final total profit amount.
+     * The report lists all products sold with their accumulated profits,
+     * sorted from highest to lowest profit.
      *
-     * @param totalSales list of registered sales
-     * @throws IOException if an error occurs while creating or saving the PDF file
+     * @param totalSales HashMap containing all sales (key: product name, value: Sale)
      */
-    public static void generateSalesReportPDF(ArrayList<Sale> totalSales) {
+    public static void generateSalesReportPDF(HashMap<String, Sale> totalSales) {
         String fileName = getDirectoryPath() + generateFileName("Sales_Report");
 
         try {
@@ -203,8 +219,7 @@ public class PDFGenerator {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
             cs.beginText();
             cs.newLineAtOffset(margin, y);
-            cs.showText("Date: " + LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+            cs.showText("Date: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
             cs.endText();
             y -= 30;
 
@@ -226,9 +241,12 @@ public class PDFGenerator {
 
             // Data
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
-            float total = 0;
+            BigDecimal total = BigDecimal.ZERO;
 
-            for (Sale sale : totalSales) {
+            ArrayList<Sale> salesList = new ArrayList<>(totalSales.values());
+            salesList.sort(Comparator.comparing(Sale::getTotalProfit).reversed());
+
+            for (Sale sale : salesList) {
                 if (y < 80) {
                     cs.close();
                     page = new PDPage(PDRectangle.A4);
@@ -241,10 +259,10 @@ public class PDFGenerator {
                 cs.newLineAtOffset(margin, y);
                 cs.showText(truncate(sale.getProductName(), 40));
                 cs.newLineAtOffset(300, 0);
-                cs.showText(String.format("$%.2f", sale.getTotalProfit()));
+                cs.showText("$" + sale.getTotalProfit().setScale(2, RoundingMode.HALF_UP).toString());
                 cs.endText();
 
-                total += sale.getTotalProfit();
+                total = total.add(sale.getTotalProfit());
                 y -= 15;
             }
 
@@ -254,11 +272,11 @@ public class PDFGenerator {
             cs.stroke();
             y -= 20;
 
-            // Total profits
+            // Total
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 12);
             cs.beginText();
             cs.newLineAtOffset(margin, y);
-            cs.showText("TOTAL PROFITS: $" + String.format("%.2f", total));
+            cs.showText("TOTAL PROFITS: $" + total.setScale(2, RoundingMode.HALF_UP).toString());
             cs.endText();
 
             cs.close();
@@ -274,12 +292,14 @@ public class PDFGenerator {
     }
 
     /**
-     * Generates a complete inventory listing in PDF format.
+     * Generates a complete inventory listing PDF file.
+     * <p>
+     * The report includes all product details: name, category, price,
+     * VAT percentage, code, units, and minimum threshold.
      *
-     * @param inventory list of all products in the inventory
-     * @throws IOException if an error occurs while creating or saving the PDF file
+     * @param inventory HashMap containing all products (key: code, value: Product)
      */
-    public static void generateInventoryListingPDF(ArrayList<Product> inventory) {
+    public static void generateInventoryListingPDF(HashMap<String, Product> inventory) {
         String fileName = getDirectoryPath() + generateFileName("Inventory_Listing");
 
         try {
@@ -303,8 +323,7 @@ public class PDFGenerator {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 9);
             cs.beginText();
             cs.newLineAtOffset(margin, y);
-            cs.showText("Date: " + LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+            cs.showText("Date: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
             cs.endText();
             y -= 25;
 
@@ -337,7 +356,9 @@ public class PDFGenerator {
             // Data
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 7);
 
-            for (Product product : inventory) {
+            ArrayList<Product> productList = new ArrayList<>(inventory.values());
+
+            for (Product product : productList) {
                 if (y < 50) {
                     cs.close();
                     page = new PDPage(PDRectangle.A4);
@@ -352,9 +373,9 @@ public class PDFGenerator {
                 cs.newLineAtOffset(80, 0);
                 cs.showText(truncate(product.getCategory(), 11));
                 cs.newLineAtOffset(70, 0);
-                cs.showText(String.format("%.2f", product.getSalePrice()));
+                cs.showText(product.getSalePrice().setScale(2, RoundingMode.HALF_UP).toString());
                 cs.newLineAtOffset(50, 0);
-                cs.showText(String.format("%.1f", product.getVATPercentage()));
+                cs.showText(product.getVATPercentage().setScale(1, RoundingMode.HALF_UP).toString());
                 cs.newLineAtOffset(40, 0);
                 cs.showText(truncate(product.getCode(), 12));
                 cs.newLineAtOffset(80, 0);
@@ -379,13 +400,12 @@ public class PDFGenerator {
     }
 
     /**
-     * Determines the directory where PDF files will be saved.
+     * Gets the directory path for saving PDF files.
      * <p>
-     * The method attempts to locate the Downloads or Descargas folder,
-     * depending on the operating system language. If neither exists,
-     * it defaults to the user's home directory.
+     * Attempts to save in Downloads folder, falling back to Descargas
+     * (Spanish) or user home directory if not found.
      *
-     * @return absolute directory path where PDFs will be stored
+     * @return the directory path as a String
      */
     private static String getDirectoryPath() {
         String homePath = System.getProperty("user.home");
@@ -406,10 +426,10 @@ public class PDFGenerator {
     }
 
     /**
-     * Generates a formatted PDF file name using the current date.
+     * Generates a unique filename with timestamp.
      *
-     * @param baseName base name of the file
-     * @return formatted file name ending in .pdf
+     * @param baseName the base name of the file (e.g., "Inventory_Report")
+     * @return the complete filename with timestamp and .pdf extension
      */
     private static String generateFileName(String baseName) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -417,15 +437,16 @@ public class PDFGenerator {
     }
 
     /**
-     * Truncates a string to a maximum length.
-     * <p>
-     * If the text exceeds the limit, it appends ".." at the end.
+     * Truncates text to fit within PDF column width.
      *
-     * @param text original text
-     * @param max  maximum allowed length
-     * @return truncated text
+     * @param text the text to truncate
+     * @param max  the maximum length allowed
+     * @return the truncated text with ".." appended if it was too long
      */
     private static String truncate(String text, int max) {
-        return text.length() > max ? text.substring(0, max - 2) + ".." : text;
+        if (text.length() <= max) {
+            return text;
+        }
+        return text.substring(0, max - 2) + "..";
     }
 }

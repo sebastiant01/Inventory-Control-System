@@ -1,16 +1,19 @@
-package classes;
+package entity;
+
+import java.math.BigDecimal;
 
 /**
  * This class exists to represent the record of a sale.
  * <p>
  * This class includes the product that was sold,
  * and the total profit earned from it.
+ * <p>
+ * Uses {@link BigDecimal} for precise monetary calculations.
  *
  * @author Sebastian T.
- * @version 1.0
- * @since 2025-06-12
+ * @version 2.0
+ * @since 2025-12-28
  */
-
 public class Sale {
 
     // The name of the product that was sold.
@@ -18,16 +21,16 @@ public class Sale {
     private String productName;
 
     // Total profit of the sale (including VAT/taxes).
-    private float totalProfit;
+    private BigDecimal totalProfit;
 
     /**
      * Class constructor, specifying the name of the product that
      * was sold, and the total profit earned.
      *
-     * @param productName
-     * @param totalProfit
+     * @param productName the name of the sold product
+     * @param totalProfit the total profit (must be > 0)
      */
-    public Sale(String productName, float totalProfit) {
+    public Sale(String productName, BigDecimal totalProfit) {
         this.productName = productName;
         this.totalProfit = totalProfit;
     }
@@ -44,7 +47,7 @@ public class Sale {
     /**
      * Sets a new product name. In case of a mistake in registering the sale.
      *
-     * @param productName
+     * @param productName the new product name
      */
     public void setProductName(String productName) {
         this.productName = productName;
@@ -53,18 +56,18 @@ public class Sale {
     /**
      * Get the total profit earned from the sale.
      *
-     * @return total profit of sale
+     * @return total profit of sale as BigDecimal
      */
-    public float getTotalProfit() {
+    public BigDecimal getTotalProfit() {
         return totalProfit;
     }
 
     /**
      * Sets a new value of the profit.
      *
-     * @param totalProfit
+     * @param totalProfit the new total profit
      */
-    public void setTotalProfit(float totalProfit) {
+    public void setTotalProfit(BigDecimal totalProfit) {
         this.totalProfit = totalProfit;
     }
 }

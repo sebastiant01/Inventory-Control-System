@@ -1,17 +1,19 @@
-package classes;
+package entity;
+
+import java.math.BigDecimal;
 
 /**
  * This class represents a product of the inventory.
  * <p>
  * This class stores all the information related to the product, such as: name,
  * price, category, code, minimum threshold to restock, and so on.
- *
+ * <p>
+ * Uses {@link BigDecimal} for precise monetary calculations.
  *
  * @author Sebastian T.
- * @version 1.0
- * @since 2025-06-12
+ * @version 2.0
+ * @since 2025-12-28
  */
-
 public class Product {
 
     // The name of the product.
@@ -24,10 +26,10 @@ public class Product {
     private String code;
 
     // The cost of the product without VAT (or before taxes).
-    private float salePrice;
+    private BigDecimal salePrice;
 
     // The VAT percentage applied to the product.
-    private float VATPercentage;
+    private BigDecimal VATPercentage;
 
     // The available units currently in the inventory.
     private int availableUnits;
@@ -39,22 +41,22 @@ public class Product {
     /**
      * Class constructor with all the product's data.
      *
-     * @param productName
-     * @param category
-     * @param salePrice
-     * @param VATPercentage (must be >= 0)
-     * @param code
-     * @param availableUnits (must be > 0)
-     * @param minimumThreshold
+     * @param productName      the name of the product
+     * @param category         the category of the product
+     * @param salePrice        the sale price (must be > 0)
+     * @param VATPercentage    the VAT percentage (must be >= 0)
+     * @param code             the unique product code
+     * @param availableUnits   the initial stock (must be > 0)
+     * @param minimumThreshold the minimum threshold before restock
      */
     public Product(
-        String productName,
-        String category,
-        float salePrice,
-        float VATPercentage,
-        String code,
-        int availableUnits,
-        int minimumThreshold
+            String productName,
+            String category,
+            BigDecimal salePrice,
+            BigDecimal VATPercentage,
+            String code,
+            int availableUnits,
+            int minimumThreshold
     ) {
         this.productName = productName;
         this.category = category;
@@ -77,7 +79,7 @@ public class Product {
     /**
      * Sets a new category for the product.
      *
-     * @param category
+     * @param category the new category
      */
     public void setCategory(String category) {
         this.category = category;
@@ -122,9 +124,9 @@ public class Product {
     /**
      * Obtains the sale price of the product.
      *
-     * @return product's sale price
+     * @return product's sale price as BigDecimal
      */
-    public float getSalePrice() {
+    public BigDecimal getSalePrice() {
         return salePrice;
     }
 
@@ -133,16 +135,16 @@ public class Product {
      *
      * @param salePrice the sale price to set
      */
-    public void setSalePrice(float salePrice) {
+    public void setSalePrice(BigDecimal salePrice) {
         this.salePrice = salePrice;
     }
 
     /**
      * Obtains the VAT percentage applied to the product.
      *
-     * @return VAT percentage
+     * @return VAT percentage as BigDecimal
      */
-    public float getVATPercentage() {
+    public BigDecimal getVATPercentage() {
         return VATPercentage;
     }
 
@@ -151,7 +153,7 @@ public class Product {
      *
      * @param VATPercentage the VAT percentage to set
      */
-    public void setVATPercentage(float VATPercentage) {
+    public void setVATPercentage(BigDecimal VATPercentage) {
         this.VATPercentage = VATPercentage;
     }
 

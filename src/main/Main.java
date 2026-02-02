@@ -1,6 +1,7 @@
 package main;
 
-import functionality.Methods;
+import inventory_functionality.Methods;
+
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -15,7 +16,7 @@ import java.util.Scanner;
  *
  * <p>
  * All business logic and inventory operations are delegated
- * to the {@link functionality.Methods} class.
+ * to the {@link inventory_functionality.Methods} class.
  * </p>
  *
  * @author Sebastian T.
@@ -43,9 +44,7 @@ public class Main {
      */
     public static void main(String[] args) {
         System.out.println("Welcome to the inventory management system.");
-        System.out.println(
-            "This system is used to interact with inventory and perform logistics operations."
-        );
+        System.out.println("This system is used to interact with inventory and perform logistics operations.");
         System.out.println();
         System.out.println("In this system, you can: ");
         System.out.println("- Register new products in the inventory.");
@@ -55,13 +54,13 @@ public class Main {
         System.out.println("- Delete products.");
         System.out.println("- Restock the inventory when necessary.");
         System.out.println(
-            "- Generate PDF reports for both sales made and current inventory."
+                "- Generate PDF reports for both sales made and current inventory."
         );
         System.out.println();
 
         while (true) {
             System.out.println(
-                "Do you want to perform an operation? (Type yes or no)"
+                    "Do you want to perform an operation? (Type yes or no)"
             );
             String response = sc.nextLine();
 
@@ -79,12 +78,12 @@ public class Main {
         while (true) {
             System.out.println();
             System.out.println(
-                "Perfect. The following options are shown below: "
+                    "Perfect. The following options are shown below: "
             );
             System.out.println("1.- Register new products in the inventory.");
             System.out.println("2.- Sell products.");
-            System.out.println("3.- Remove a product.");
-            System.out.println("4.- Search for a product.");
+            System.out.println("3.- Remove a product (by code).");
+            System.out.println("4.- Search for a product (by code or name).");
             System.out.println("5.- Modify an existing product.");
             System.out.println("6.- Restock the inventory.");
             System.out.println("7.- Show the current inventory.");
@@ -92,16 +91,10 @@ public class Main {
             System.out.println("9.- Show the sales report.");
             System.out.println("10.- Generate sales report (PDF).");
             System.out.println("11.- Show complete detailed inventory (PDF).");
-            System.out.println(
-                "12.- Generate the complete inventory report (PDF)."
-            );
+            System.out.println("12.- Generate the complete inventory report (PDF).");
             System.out.println();
-            System.out.println(
-                "To perform an operation, type the number assigned to the operation."
-            );
-            System.out.println(
-                "Example: 1, the operation would be register new product."
-            );
+            System.out.println("To perform an operation, type the number assigned to the operation.");
+            System.out.println("Example: 1, the operation would be register new product.");
             System.out.println();
 
             while (true) {
@@ -116,9 +109,7 @@ public class Main {
                 }
 
                 if (operationNumber < 1 || operationNumber > 12) {
-                    System.out.println(
-                        "Please enter a number between 1 and 12."
-                    );
+                    System.out.println("Please enter a number between 1 and 12.");
                 } else {
                     break;
                 }
@@ -170,9 +161,7 @@ public class Main {
             // I use while (true) loops to repeat the code block until
             // receiving a valid input.
             while (true) {
-                System.out.println(
-                    "Do you want to perform another operation? (Type \"yes\" to proceed, or \"no\" to stop)."
-                );
+                System.out.println("Do you want to perform another operation? (Type \"yes\" to proceed, or \"no\" to stop).");
                 String response = sc.nextLine();
 
                 if (response.equalsIgnoreCase("yes")) {
